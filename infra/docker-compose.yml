@@ -1,0 +1,46 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: infra/docker/api.Dockerfile
+    env_file:
+      - ../.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  bot:
+    build:
+      context: ..
+      dockerfile: infra/docker/bot.Dockerfile
+    env_file:
+      - ../.env
+    depends_on:
+      - api
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/docker/worker.Dockerfile
+    env_file:
+      - ../.env
+    depends_on:
+      - api
+      - redis
+      - db
+
+  db:
+    image: postgres:16
+    env_file:
+      - ../.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-meetings}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"

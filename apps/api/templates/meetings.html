@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Majlislar - Majlis Intellekti{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Majlislar arxivi</p>
+    <h1>Majlislar va qarorlar ichidan qidiring.</h1>
+  </div>
+  <form class="filters" method="get">
+    <label class="filter-field filter-search">
+      <span>Qidiruv</span>
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Ishtirokchi, vazifa, majlis nomi, qaror yoki mavzu">
+    </label>
+    <label class="filter-field">
+      <span>Qidiruv oraliq vaqti: X vaqtdan</span>
+      <input type="datetime-local" name="from_date" value="{{ filters.from_date.strftime('%Y-%m-%dT%H:%M') if filters.from_date else '' }}">
+    </label>
+    <label class="filter-field">
+      <span>Y vaqtgacha</span>
+      <input type="datetime-local" name="to_date" value="{{ filters.to_date.strftime('%Y-%m-%dT%H:%M') if filters.to_date else '' }}">
+    </label>
+    <button class="button button-primary" type="submit">Filtrlash</button>
+  </form>
+</section>
+
+{% if meetings %}
+<section class="meetings-grid">
+  {% for meeting in meetings %}
+  <a class="meeting-card" href="/meetings/{{ meeting.id }}">
+    <div class="meeting-card-head">
+      <span class="status-chip status-{{ meeting.status }}">{% if meeting.status == 'processing' %}Qayta ishlanmoqda{% elif meeting.status == 'completed' %}Tayyor{% elif meeting.status == 'failed' %}Xato{% elif meeting.status == 'draft' %}Qoralama{% else %}{{ meeting.status }}{% endif %}</span>
+      <span>{{ meeting.meeting_date.strftime('%Y-%m-%d %H:%M') if meeting.meeting_date else "Sana yo'q" }}</span>
+    </div>
+    <h3>{{ meeting.title }}</h3>
+    <p>{{ meeting.summary or "Xulosa tayyorlanmoqda." }}</p>
+    <div class="meeting-card-foot">
+      <small>{{ meeting.open_action_items_count }} ochiq vazifa</small>
+      <small>{{ meeting.decisions_count }} qaror</small>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>Bu filtrga mos majlis topilmadi.</h2>
+  <p>Qidiruvni kengaytiring yoki Telegram botga yangi majlis yuboring.</p>
+</section>
+{% endif %}
+{% endblock %}

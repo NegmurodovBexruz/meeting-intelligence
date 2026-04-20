@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Vazifalar - Majlis Intellekti{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Vazifalar paneli</p>
+    <h1>Barcha majlislardagi topshiriqlarni kuzating.</h1>
+  </div>
+  <form class="filters" method="get">
+    <input type="search" name="owner" value="{{ filters.owner }}" placeholder="Mas'ul bo'yicha filtrlash">
+    <select name="status">
+      <option value="">Barcha statuslar</option>
+      <option value="open" {% if filters.status == 'open' %}selected{% endif %}>Ochiq</option>
+      <option value="in_progress" {% if filters.status == 'in_progress' %}selected{% endif %}>Jarayonda</option>
+      <option value="blocked" {% if filters.status == 'blocked' %}selected{% endif %}>Bloklangan</option>
+      <option value="done" {% if filters.status == 'done' %}selected{% endif %}>Bajarilgan</option>
+    </select>
+    <button class="button button-primary" type="submit">Qo'llash</button>
+  </form>
+</section>
+
+{% if items %}
+<section class="task-grid board">
+  {% for item in items %}
+  <form class="task-card editor-card" data-save-action-item="{{ item.id }}">
+    <div class="task-header">
+      <span class="status-chip status-{{ item.status }}">{% if item.status == 'open' %}Ochiq{% elif item.status == 'in_progress' %}Jarayonda{% elif item.status == 'blocked' %}Bloklangan{% elif item.status == 'done' %}Bajarilgan{% else %}{{ item.status }}{% endif %}</span>
+      <span class="priority priority-{{ item.priority }}">{% if item.priority == 'low' %}Past{% elif item.priority == 'high' %}Yuqori{% else %}O'rta{% endif %}</span>
+    </div>
+    <label>
+      <span>Vazifa</span>
+      <textarea name="description" rows="3">{{ item.description }}</textarea>
+    </label>
+    <label>
+      <span>Mas'ul</span>
+      <input type="text" name="owner_name" value="{{ item.owner_name or '' }}">
+    </label>
+    <div class="form-grid compact-grid">
+      <label>
+        <span>Holat</span>
+        <select name="status">
+          <option value="open" {% if item.status == 'open' %}selected{% endif %}>Ochiq</option>
+          <option value="in_progress" {% if item.status == 'in_progress' %}selected{% endif %}>Jarayonda</option>
+          <option value="blocked" {% if item.status == 'blocked' %}selected{% endif %}>Bloklangan</option>
+          <option value="done" {% if item.status == 'done' %}selected{% endif %}>Bajarilgan</option>
+        </select>
+      </label>
+      <label>
+        <span>Muhimlik</span>
+        <select name="priority">
+          <option value="low" {% if item.priority == 'low' %}selected{% endif %}>Past</option>
+          <option value="medium" {% if item.priority == 'medium' %}selected{% endif %}>O'rta</option>
+          <option value="high" {% if item.priority == 'high' %}selected{% endif %}>Yuqori</option>
+        </select>
+      </label>
+    </div>
+    <label>
+      <span>Izohlar</span>
+      <textarea name="notes" rows="3">{{ item.notes or '' }}</textarea>
+    </label>
+    <div class="meeting-card-foot">
+      <a href="/meetings/{{ item.meeting_id }}">{{ item.meeting_title }}</a>
+      <button class="button button-secondary" type="submit">Saqlash</button>
+    </div>
+  </form>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>Hozircha vazifalar yo'q.</h2>
+  <p>Majlis qayta ishlangandan keyin topshiriqlar shu yerda ko'rinadi va ularni shu paneldan yangilash mumkin.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Bosh sahifa - Majlis Intellekti{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Jamoa boshqaruv markazi</p>
+    <h1>Majlisdan keyingi qarorlar yo'qolib ketmasin.</h1>
+    <p class="hero-copy">So'nggi majlislarni ko'ring, ochiq vazifalarni kuzating va kechikayotgan ishlarni vaqtida aniqlang.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="button button-primary" href="/meetings">Majlislarni ko'rish</a>
+    <a class="button button-secondary" href="/action-items">Vazifalarni ko'rish</a>
+  </div>
+</section>
+
+<section class="metrics-grid">
+  <article class="metric-card">
+    <span>Jami majlislar</span>
+    <strong>{{ metrics.total_meetings }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Ochiq vazifalar</span>
+    <strong>{{ metrics.open_items }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Kechikayotgan ishlar</span>
+    <strong>{{ metrics.stale_items }}</strong>
+    <small>7+ kundan beri ochiq</small>
+  </article>
+</section>
+
+{% if metrics.total_meetings == 0 %}
+<section class="empty-state">
+  <h2>Boshqaruv paneli tayyor.</h2>
+  <p>Telegram botga ovozli xabar, majlis audiosi yoki transkript yuboring. Bot avtomatik xulosa, qarorlar, mavzular va vazifalarni yaratadi.</p>
+  <ol class="empty-steps">
+    <li>Telegramda botga majlis audiosini yuboring.</li>
+    <li>Qayta ishlash holati haqidagi xabarni kuting.</li>
+    <li>Boshqaruv panelida natijani tahrirlang, qidiring va vazifalarni kuzating.</li>
+  </ol>
+</section>
+{% else %}
+<section class="two-column">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>So'nggi majlislar</h2>
+      <a href="/meetings">Barchasi</a>
+    </div>
+    <div class="stack">
+      {% for meeting in metrics.recent_meetings %}
+      <a class="meeting-row" href="/meetings/{{ meeting.id }}">
+        <div>
+          <strong>{{ meeting.title }}</strong>
+          <p>{{ meeting.summary or "Xulosa tayyorlanmoqda." }}</p>
+        </div>
+        <div class="meeting-meta">
+          <span>{% if meeting.status == 'processing' %}Qayta ishlanmoqda{% elif meeting.status == 'completed' %}Tayyor{% elif meeting.status == 'failed' %}Xato{% elif meeting.status == 'draft' %}Qoralama{% else %}{{ meeting.status }}{% endif %}</span>
+          <small>{{ meeting.open_action_items_count }} ochiq vazifa</small>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Mas'ullar bo'yicha yuklama</h2>
+      <span class="muted">Qo'shimcha imkoniyat: fokus paneli</span>
+    </div>
+    <div class="stack">
+      {% for focus in metrics.owner_focus %}
+      <div class="owner-row">
+        <strong>{{ focus.owner_name }}</strong>
+        <span>{{ focus.count }} faol vazifa</span>
+      </div>
+      {% else %}
+      <p class="muted">Hozircha ochiq vazifa yo'q.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Ochiq vazifalar</h2>
+    <a href="/action-items">Vazifalar paneli</a>
+  </div>
+  <div class="task-grid">
+    {% for item in metrics.recent_actions %}
+    <article class="task-card">
+      <div class="task-header">
+        <span class="status-chip status-{{ item.status }}">{% if item.status == 'open' %}Ochiq{% elif item.status == 'in_progress' %}Jarayonda{% elif item.status == 'blocked' %}Bloklangan{% elif item.status == 'done' %}Bajarilgan{% else %}{{ item.status }}{% endif %}</span>
+        <span class="priority priority-{{ item.priority }}">{% if item.priority == 'low' %}Past{% elif item.priority == 'high' %}Yuqori{% else %}O'rta{% endif %}</span>
+      </div>
+      <strong>{{ item.description }}</strong>
+      <p>{{ item.meeting_title }}</p>
+      <small>{{ item.owner_name or "Biriktirilmagan" }}</small>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

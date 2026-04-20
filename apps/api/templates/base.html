@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Majlis Intellekti{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">MI</span>
+        <div>
+          <strong>Majlis Intellekti</strong>
+          <span>Jamoalar uchun majlis boshqaruvi</span>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Bosh sahifa</a>
+        <a href="/meetings" class="{% if request.url.path.startswith('/meetings') %}active{% endif %}">Majlislar</a>
+        <a href="/action-items" class="{% if request.url.path.startswith('/action-items') %}active{% endif %}">Vazifalar</a>
+      </nav>
+      <section class="sidebar-card">
+        <h3>Qanday boshlanadi</h3>
+        <p>Telegram botga ovozli xabar, audio fayl yoki transkript yuboring. Majlis xulosasi, qarorlar va vazifalar avtomatik shu yerga tushadi.</p>
+      </section>
+    </aside>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <div class="toast-region" data-toast-region aria-live="polite" aria-atomic="true"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

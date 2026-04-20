@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ meeting.title or "Majlis" }} - Majlis Intellekti{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Majlis tafsilotlari</p>
+    <h1>{{ meeting.title or "Nomsiz majlis" }}</h1>
+    <p class="hero-copy">{{ meeting.summary or "Xulosa tayyorlanmoqda." }}</p>
+  </div>
+  <div class="detail-meta">
+    <span class="status-chip status-{{ meeting.status }}">{% if meeting.status == 'processing' %}Qayta ishlanmoqda{% elif meeting.status == 'completed' %}Tayyor{% elif meeting.status == 'failed' %}Xato{% elif meeting.status == 'draft' %}Qoralama{% else %}{{ meeting.status }}{% endif %}</span>
+    <span>{{ (meeting.meeting_date or meeting.created_at).strftime('%Y-%m-%d %H:%M') if (meeting.meeting_date or meeting.created_at) else '' }}</span>
+  </div>
+</section>
+
+<section class="detail-layout">
+  <form class="panel editor-panel" data-save-meeting="{{ meeting.id }}">
+    <div class="panel-head">
+      <h2>Tahrirlanadigan qaydlar</h2>
+      <button class="button button-primary" type="submit">O'zgarishlarni saqlash</button>
+    </div>
+    <label>
+      <span>Nomi</span>
+      <input type="text" name="title" value="{{ meeting.title or '' }}">
+    </label>
+    <label>
+      <span>Xulosa</span>
+      <textarea name="summary" rows="5">{{ meeting.summary or '' }}</textarea>
+    </label>
+    <div class="list-editor" data-list-editor>
+      <div class="panel-head">
+        <h3>Ishtirokchilar</h3>
+        <button class="button button-secondary" type="button" data-add-item>Ishtirokchi qo'shish</button>
+      </div>
+      <div data-list-items>
+        {% for participant in meeting.participants_json or [] %}
+        <div class="list-row"><input type="text" value="{{ participant }}"><button type="button" data-remove-item>O'chirish</button></div>
+        {% endfor %}
+      </div>
+      <template data-item-template>
+        <div class="list-row"><input type="text" value=""><button type="button" data-remove-item>O'chirish</button></div>
+      </template>
+      <input type="hidden" name="participants" data-list-output>
+    </div>
+
+    <div class="list-editor" data-list-editor>
+      <div class="panel-head">
+        <h3>Qarorlar</h3>
+        <button class="button button-secondary" type="button" data-add-item>Qaror qo'shish</button>
+      </div>
+      <div data-list-items>
+        {% for decision in meeting.decisions %}
+        <div class="list-row"><input type="text" value="{{ decision.text }}"><button type="button" data-remove-item>O'chirish</button></div>
+        {% endfor %}
+      </div>
+      <template data-item-template>
+        <div class="list-row"><input type="text" value=""><button type="button" data-remove-item>O'chirish</button></div>
+      </template>
+      <input type="hidden" name="decisions" data-list-output>
+    </div>
+
+    <div class="list-editor" data-list-editor>
+      <div class="panel-head">
+        <h3>Mavzular</h3>
+        <button class="button button-secondary" type="button" data-add-item>Mavzu qo'shish</button>
+      </div>
+      <div data-list-items>
+        {% for topic in meeting.topics %}
+        <div class="list-row"><input type="text" value="{{ topic.text }}"><button type="button" data-remove-item>O'chirish</button></div>
+        {% endfor %}
+      </div>
+      <template data-item-template>
+        <div class="list-row"><input type="text" value=""><button type="button" data-remove-item>O'chirish</button></div>
+      </template>
+      <input type="hidden" name="topics" data-list-output>
+    </div>
+
+    <label>
+      <span>Transkript</span>
+      <textarea name="full_transcript" rows="12">{{ meeting.full_transcript or '' }}</textarea>
+    </label>
+  </form>
+
+  <aside class="detail-side">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>AI orqali qayta ishlash</h2>
+      </div>
+      <form data-refine-meeting="{{ meeting.id }}">
+        <label>
+          <span>Ko'rsatma</span>
+          <textarea name="instruction" rows="4" placeholder="Qisqaroq qil, rasmiyroq yoz yoki faqat vazifalarga e'tibor ber"></textarea>
+        </label>
+        <button class="button button-primary" type="submit">Qayta ishlash</button>
+      </form>
+      {% if meeting.last_refinement_prompt %}
+      <p class="muted">Oxirgi ko'rsatma: {{ meeting.last_refinement_prompt }}</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Vazifalar</h2>
+      </div>
+      <div class="stack">
+        {% for item in meeting.action_items %}
+        <article class="task-card compact">
+          <div class="task-header">
+            <span class="status-chip status-{{ item.status }}">{% if item.status == 'open' %}Ochiq{% elif item.status == 'in_progress' %}Jarayonda{% elif item.status == 'blocked' %}Bloklangan{% elif item.status == 'done' %}Bajarilgan{% else %}{{ item.status }}{% endif %}</span>
+            <span class="priority priority-{{ item.priority }}">{% if item.priority == 'low' %}Past{% elif item.priority == 'high' %}Yuqori{% else %}O'rta{% endif %}</span>
+          </div>
+          <strong>{{ item.description }}</strong>
+          <small>{{ item.owner_name or "Biriktirilmagan" }}</small>
+        </article>
+        {% else %}
+        <p class="muted">Hozircha vazifa yo'q.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</section>
+{% endblock %}
